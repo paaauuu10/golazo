@@ -1,6 +1,8 @@
 Sube aquí los vídeos (.mp4, menos de 25 MB) con este nombre:
 
-  AAAA-MM-DD_goleador_año_rival.mp4
-  2027-01-05_zinedine-zidane_2002_bayer-leverkusen.mp4
+  AAAA-MM-DD_goleador_rival_asistente_año_marcador.mp4
+  2026-12-31_lionel-messi_villarreal_xavi_2006_0-1.mp4
+
+Marcador: local-visitante. Sin asistencia: sin-asistencia.
 
 Guion bajo (_) entre datos, guion (-) entre palabras, sin tildes ni ñ.

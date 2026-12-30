@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Golazo del día</title>
-<meta name="claude:search" content="Juego diario de fútbol: mira un gol animado y adivina el jugador, el año y el rival, de uno en uno. Menú con reto de hoy y retos anteriores, camiseta para escribir el nombre y confeti al acertar. Versión de prueba.">
+<meta name="claude:search" content="Juego diario de fútbol: mira un gol animado y adivina goleador, rival, asistente, año y marcador, de uno en uno. Menú con reto de hoy y retos anteriores, barra de texto para el nombre y confeti al acertar. Versión de prueba.">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#0e3b2a;--w:#f4f1e8;--mu:#f4f1e899;--line:#f4f1e833;--y:#f5d547;--no:#ff7a6b}
@@ -54,7 +54,7 @@ h1,h2,.big{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;line-he
 
 <style>
 #dots{display:flex;gap:6px}
-#dots i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+#dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}
 #dots i.now{background:var(--w)}#dots i.ok{background:var(--y)}#dots i.no{background:var(--no)}
 #play{padding:8px 10px;overflow:hidden}
 #play .top{margin-bottom:6px}
@@ -67,10 +67,6 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 #q{text-align:center;margin-top:6px}
 #q h2{font-size:1.35rem}
 #lives{font-size:.75rem;margin-bottom:4px;color:var(--mu)}
-.shirt{position:relative;width:min(170px,21vh);margin:0 auto}
-.shirt svg{display:block;width:100%}
-#name{position:absolute;left:21%;width:58%;top:21%;background:none;border:0;border-bottom:2px dashed #16251c55;border-radius:0;outline:0;text-align:center;color:#16251c;font-family:Oswald,Impact,sans-serif;font-weight:700;text-transform:uppercase}
-.num{position:absolute;left:0;right:0;top:49%;font:700 min(2.6rem,5.5vh)/1.2 Oswald,Impact,sans-serif;color:#16251c}
 #digits{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
 #digits b{width:48px;height:min(60px,9vh);background:#0b0f0d;color:var(--y);border-radius:10px;font:700 2.2rem/min(60px,9vh) Oswald,Impact,sans-serif}
 #keys{margin-top:4px}
@@ -78,7 +74,12 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 .kr button{flex:1;min-width:0;max-width:44px;height:min(42px,5.6vh);padding:0;border:0;border-radius:7px;background:#f4f1e822;font:600 1.1rem Oswald,Impact,sans-serif}
 .kr button.wide{max-width:none;flex:2}
 .kr button.go{max-width:none;flex:4;background:var(--y);color:#16251c;text-transform:uppercase}
-#p0,#p2{margin-bottom:4px}
+#p0,#p1,#p2{margin-bottom:4px}
+#name,#assist{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--y);font:700 1.3rem Oswald,Impact,sans-serif;text-transform:uppercase}
+#res{display:flex;gap:12px;justify-content:center;align-items:flex-end;margin:2px 0 8px}
+#res label{font-size:.7rem;color:var(--mu);text-transform:uppercase}
+#res b{display:block;width:64px;height:min(60px,9vh);background:#0b0f0d;color:var(--y);border-radius:10px;font:700 2.2rem/min(60px,9vh) Oswald,Impact,sans-serif}
+#res i{font:700 2rem/min(60px,9vh) Oswald,Impact,sans-serif}
 .score{display:flex;align-items:center;gap:10px;background:#0b0f0d;border-radius:12px;padding:8px 12px}
 .score span{font:700 1.3rem Oswald,Impact,sans-serif;color:var(--mu)}
 #team{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--y);font:700 1.3rem Oswald,Impact,sans-serif;text-transform:uppercase}
@@ -93,12 +94,11 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 @media (max-height:640px){
 #q h2{display:inline;font-size:1.1rem}#lives{display:inline;margin-left:8px}
-.shirt{width:104px}.num{font-size:1.4rem}
 .kr button{height:34px}
 }
 </style>
 <section class="scr" id="play" hidden>
-  <div class="top"><button class="home">← Menú</button><div id="dots"><i></i><i></i><i></i></div></div>
+  <div class="top"><button class="home">← Menú</button><div id="dots"><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="vw">
     <div class="ctl"><button id="bSlow">0,5×</button><button id="bRe">Repetir</button></div>
     <div class="frame">
@@ -109,15 +109,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
     <div id="lives"></div>
     <form id="form" autocomplete="off">
       <div class="sug" id="sug"></div>
-      <div id="p0">
-        <div class="shirt">
-          <svg viewBox="0 0 260 220" aria-hidden="true"><path fill="#f4f1e8" d="M85 10Q130 34 175 10L250 48 226 98 200 86V214H60V86L34 98 10 48Z"/></svg>
-          <input id="name" aria-label="Nombre del jugador" placeholder="NOMBRE" readonly inputmode="none" autocorrect="off" spellcheck="false">
-          <div class="num">?</div>
-        </div>
-      </div>
-      <div id="p1"><div id="digits"><b></b><b></b><b></b><b></b></div></div>
-      <div id="p2"><div class="score"><span>VS</span><input id="team" aria-label="Equipo rival" placeholder="RIVAL" readonly inputmode="none" autocorrect="off" spellcheck="false"></div></div>
+      <div id="p0"><div class="score"><span>⚽</span><input id="name" aria-label="Goleador" placeholder="GOLEADOR" readonly inputmode="none"></div></div>
+      <div id="p1"><div class="score"><span>VS</span><input id="team" aria-label="Equipo rival" placeholder="RIVAL" readonly inputmode="none"></div></div>
+      <div id="p2"><div class="score"><span>🅰️</span><input id="assist" aria-label="Asistente" placeholder="ASISTENTE" readonly inputmode="none"></div></div>
+      <div id="p3"><div id="digits"><b></b><b></b><b></b><b></b></div></div>
+      <div id="p4"><div id="res"><label>Local<b></b></label><i>-</i><label>Visitante<b></b></label></div></div>
       <div id="keys"></div>
     </form>
     <div id="msg" aria-live="polite"></div>
@@ -129,9 +125,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <script src="retos.js"></script>
 <script>
 const JUGADORES = ['Pelé','Diego Maradona','Lionel Messi','Cristiano Ronaldo','Ronaldo Nazário','Ronaldinho','Zinedine Zidane','Thierry Henry','Raúl González','David Beckham','Wayne Rooney','Ryan Giggs','Eric Cantona','Kaká','Andriy Shevchenko','Zlatan Ibrahimović','Samuel Eto\'o','Didier Drogba','Fernando Torres','David Villa','Andrés Iniesta','Xavi Hernández','Neymar','Luis Suárez','Karim Benzema','Gareth Bale','Kylian Mbappé','Erling Haaland','Robert Lewandowski','Mohamed Salah','Vinícius Júnior','Jude Bellingham','Lamine Yamal','Antoine Griezmann','Sergio Agüero','Arjen Robben','Franck Ribéry','Dennis Bergkamp','Francesco Totti','Alessandro Del Piero','Michael Owen','Luís Figo','Rivaldo','Romário','Marco van Basten','Hugo Sánchez','Fernando Morientes','Guti'];
+const EXTRA = ['Xabi Alonso','Sergio Busquets','Luka Modrić','Toni Kroos','Kevin De Bruyne','Ángel Di María','Mesut Özil','Andrea Pirlo','Frank Lampard','Steven Gerrard','Deco','Dani Alves','Jordi Alba','Marcelo','Roberto Carlos'];
+JUGADORES.push(...EXTRA);
 const EQUIPOS = ['Real Madrid','Barcelona','Atlético de Madrid','Valencia','Sevilla','Athletic Club','Real Sociedad','Betis','Villarreal','Deportivo','Zaragoza','Celta','Espanyol','Getafe','Osasuna','Mallorca','Manchester United','Manchester City','Liverpool','Arsenal','Chelsea','Tottenham','Newcastle','Bayern Múnich','Borussia Dortmund','Bayer Leverkusen','Schalke 04','Juventus','Milan','Inter','Roma','Napoli','Lazio','PSG','Olympique de Lyon','Olympique de Marsella','Mónaco','Ajax','PSV','Porto','Benfica','Sporting de Portugal','Celtic','Galatasaray','Boca Juniors','River Plate'];
-const PASOS = [['jugador','¿Quién marcó?'],['anio','¿En qué año?'],['rival','¿Contra quién?']];
+const PASOS = [['jugador','¿Quién marcó?'],['rival','¿Contra quién?'],['asistente','¿Quién asistió?'],['anio','¿En qué año?'],['marcador','¿Qué marcador había?']];
 const MAX = 3;
+const IDS = ['name','team','assist'];
 
 const $ = id => document.getElementById(id);
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'').replace(/[-\s]+/g,' ').toLowerCase().trim();
@@ -148,13 +147,13 @@ const reto = i => RETOS[i];
 const fecha = i => new Date(RETOS[i].fecha+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long'});
 
 let save = {};
-try { save = JSON.parse(localStorage.getItem('golazo')) || {}; } catch(e) {}
-const persist = () => { try { localStorage.setItem('golazo', JSON.stringify(save)); } catch(e) {} };
+try { save = JSON.parse(localStorage.getItem('golazo5')) || {}; } catch(e) {}
+const persist = () => { try { localStorage.setItem('golazo5', JSON.stringify(save)); } catch(e) {} };
 let dia = hoy, step = 0, year = '';
-const state = i => save[RETOS[i].fecha] || {t:[[],[],[]]};
+const state = i => save[RETOS[i].fecha] || {t:[[],[],[],[],[]]};
 const solved = (i,k) => state(i).t[k].some(x => norm(x) === norm(reto(i)[PASOS[k][0]]));
 const closed = (i,k) => solved(i,k) || state(i).t[k].length >= MAX;
-const marks = i => [0,1,2].map(k => solved(i,k) ? '🟩' : '🟥').join('');
+const marks = i => [0,1,2,3,4].map(k => solved(i,k) ? '🟩' : '🟥').join('');
 const v = $('v'), play = () => v.play().catch(() => {});
 
 function show(id) {
@@ -164,8 +163,8 @@ function show(id) {
 }
 function start(i) {
   dia = i; v.src = reto(i).video; v.playbackRate = 1; $('bSlow').textContent = '0,5×';
-  const p = [0,1,2].find(k => !closed(i,k));
-  step = p === undefined ? 3 : p;
+  const p = [0,1,2,3,4].find(k => !closed(i,k));
+  step = p === undefined ? 5 : p;
   show('play'); ask(); play();
 }
 function dots() {
@@ -173,22 +172,22 @@ function dots() {
 }
 function lives() { $('lives').textContent = '⚽'.repeat(MAX - state(dia).t[step].length) + ' intentos'; }
 function ask() {
-  dots(); $('msg').textContent = ''; $('sug').innerHTML = ''; $('name').value = $('team').value = year = ''; digits(); fit();
-  const end = step === 3;
+  dots(); $('msg').textContent = ''; $('sug').innerHTML = ''; $('name').value = $('team').value = $('assist').value = year = ''; digits();
+  const end = step === 5;
   $('form').hidden = $('lives').hidden = end;
   $('after').hidden = !end;
   if (end) return finish();
   $('title').textContent = PASOS[step][1];
-  [0,1,2].forEach(k => $('p'+k).hidden = k !== step);
+  [0,1,2,3,4].forEach(k => $('p'+k).hidden = k !== step);
   keyboard();
-  $('sug').hidden = step === 1;
+  $('sug').hidden = step > 2;
   lives();
 }
 function finish() {
-  const n = [0,1,2].filter(k => solved(dia,k)).length, r = reto(dia);
-  $('title').textContent = n === 3 ? '¡Hat-trick!' : 'Final del partido';
+  const n = [0,1,2,3,4].filter(k => solved(dia,k)).length, r = reto(dia);
+  $('title').textContent = n === 5 ? '¡Partidazo!' : 'Final del partido';
   $('ans').textContent = marks(dia);
-  $('recap').textContent = r.jugador+' · '+r.anio+' · vs '+r.rival;
+  $('recap').textContent = r.jugador+' · vs '+r.rival+' · '+r.asistente+' · '+r.anio+' · '+r.marcador;
   $('next').textContent = 'Copiar resultado';
 }
 function reveal(ok) {
@@ -197,57 +196,56 @@ function reveal(ok) {
   $('msg').textContent = '';
   $('ans').textContent = reto(dia)[PASOS[step][0]];
   $('recap').textContent = '';
-  $('next').textContent = step === 2 ? 'Ver resultado' : 'Siguiente';
+  $('next').textContent = step === 4 ? 'Ver resultado' : 'Siguiente';
   if (ok) confetti();
 }
 $('form').onsubmit = e => {
   e.preventDefault();
-  if (step > 2 || closed(dia,step)) return;
-  const val = (step === 0 ? $('name').value : step === 1 ? year : $('team').value).trim();
-  if (!val || (step === 1 && val.length < 4)) return;
+  if (step > 4 || closed(dia,step)) return;
+  const val = (step === 3 ? year : step === 4 ? (year.length === 2 ? year[0]+'-'+year[1] : '') : $(IDS[step]).value).trim();
+  if (!val || (step === 3 && val.length < 4)) return;
   (save[reto(dia).fecha] || (save[reto(dia).fecha] = state(dia))).t[step].push(val); persist();
   if (closed(dia,step)) return reveal(solved(dia,step));
   lives();
-  $('msg').textContent = step === 1 ? (+val < +reto(dia).anio ? 'Fue más tarde' : 'Fue antes') : 'Fuera. Prueba otra vez';
+  $('msg').textContent = step === 3 ? (+val < +reto(dia).anio ? 'Fue más tarde' : 'Fue antes') : 'Fuera. Prueba otra vez';
   $('q').classList.remove('shake'); void $('q').offsetWidth; $('q').classList.add('shake');
-  $('name').value = $('team').value = year = ''; digits(); fit(); $('sug').innerHTML = '';
+  $('name').value = $('team').value = $('assist').value = year = ''; digits(); $('sug').innerHTML = '';
 };
 $('next').onclick = () => {
-  if (step < 3) { step++; ask(); if (step === 3) confettiIfPerfect(); return; }
+  if (step < 5) { step++; ask(); if (step === 5) confettiIfPerfect(); return; }
   const txt = 'Golazo del día #'+(dia+1)+'\n'+marks(dia);
   const fail = () => { $('msg').textContent = txt; };
   try { navigator.clipboard.writeText(txt).then(() => { $('msg').className = 'ok'; $('msg').textContent = 'Copiado'; }, fail); } catch(e) { fail(); }
 };
-const confettiIfPerfect = () => { if ([0,1,2].every(k => solved(dia,k))) confetti(); };
+const confettiIfPerfect = () => { if ([0,1,2,3,4].every(k => solved(dia,k))) confetti(); };
 
-function fit() { $('name').style.fontSize = Math.min(1, 9/Math.max(9,$('name').value.length)) * Math.min(1.4*16, innerHeight*.028) + 'px'; }
 function suggest(input, list) {
   const q = norm(input.value); $('sug').innerHTML = '';
   if (q.length < 2) return;
   list.filter(x => norm(x).includes(q)).slice(0,3).forEach(x => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = x;
-    b.onclick = () => { input.value = x; fit(); $('sug').innerHTML = ''; };
+    b.onclick = () => { input.value = x; $('sug').innerHTML = ''; };
     $('sug').append(b);
   });
 }
-$('name').oninput = () => { fit(); suggest($('name'), JUGADORES); };
+$('name').oninput = () => suggest($('name'), JUGADORES);
 $('team').oninput = () => suggest($('team'), EQUIPOS);
-
-function digits() { [...$('digits').children].forEach((b,i) => b.textContent = year[i] || ''); }
+$('assist').oninput = () => suggest($('assist'), ['Sin asistencia', ...JUGADORES]);
+function digits() { [...$('digits').children, ...$('res').querySelectorAll('b')].forEach((b,i) => b.textContent = year[i < 4 ? i : i-4] || ''); }
 function press(k) {
-  if (step > 2 || $('form').hidden) return;
-  if (step === 1) {
-    year = k === '⌫' ? year.slice(0,-1) : /\d/.test(k) ? (year+k).slice(0,4) : year;
+  if (step > 4 || $('form').hidden) return;
+  if (step > 2) {
+    year = k === '⌫' ? year.slice(0,-1) : /\d/.test(k) ? (year+k).slice(0, step === 3 ? 4 : 2) : year;
     return digits();
   }
-  const input = step === 0 ? $('name') : $('team');
+  const input = $(IDS[step]);
   if (k === '⌫') input.value = input.value.slice(0,-1);
   else if (input.value.length < 24) input.value += k;
   input.oninput();
 }
 function keyboard() {
-  const rows = step === 1 ? ['12345','67890'] : ['QWERTYUIOP','ASDFGHJKLÑ','ZXCVBNM'];
+  const rows = step > 2 ? ['12345','67890'] : ['QWERTYUIOP','ASDFGHJKLÑ','ZXCVBNM'];
   $('keys').innerHTML = '';
   const add = (row, label, cls, fn, type='button') => {
     const b = document.createElement('button');
@@ -259,7 +257,7 @@ function keyboard() {
   rows.forEach(r => { const d = line(); [...r].forEach(k => add(d,k,'',() => press(k))); });
   const last = line();
   add(last,'⌫','wide',() => press('⌫')).setAttribute('aria-label','Borrar');
-  if (step !== 1) add(last,'espacio','wide',() => press(' '));
+  if (step < 3) add(last,'espacio','wide',() => press(' '));
   add(last,'¡Chutar!','go',null,'submit');
 }
 addEventListener('keydown', e => {
@@ -295,7 +293,7 @@ $('bArch').onclick = () => {
   $('list').innerHTML = '';
   for (let i = hoy-1; i >= 0; i--) {
     const b = document.createElement('button');
-    const s = !save[reto(i).fecha] ? 'Jugar →' : [0,1,2].every(k => closed(i,k)) ? marks(i) : 'A medias';
+    const s = !save[reto(i).fecha] ? 'Jugar →' : [0,1,2,3,4].every(k => closed(i,k)) ? marks(i) : 'A medias';
     b.innerHTML = `<span>#${i+1} · ${fecha(i)}</span><span>${s}</span>`;
     b.onclick = () => start(i);
     $('list').append(b);
