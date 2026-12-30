@@ -89,6 +89,7 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 #msg.ok{color:var(--y)}
 .answer{font-size:2.2rem;color:var(--y);margin:8px 0}
 #recap{margin:10px 0 16px}
+#pts{font-size:2rem;margin-bottom:14px}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -117,7 +118,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
       <div id="keys"></div>
     </form>
     <div id="msg" aria-live="polite"></div>
-    <div id="after" hidden><div class="big answer" id="ans"></div><div id="recap"></div><button class="pri" id="next"></button></div>
+    <div id="after" hidden><div class="big answer" id="ans"></div><div id="recap"></div><div class="big" id="pts" hidden></div><button class="pri" id="next"></button></div>
   </div>
 </section>
 <canvas id="fx"></canvas>
@@ -130,6 +131,7 @@ JUGADORES.push(...EXTRA);
 const EQUIPOS = ['Real Madrid','Barcelona','Atlético de Madrid','Valencia','Sevilla','Athletic Club','Real Sociedad','Betis','Villarreal','Deportivo','Zaragoza','Celta','Espanyol','Getafe','Osasuna','Mallorca','Manchester United','Manchester City','Liverpool','Arsenal','Chelsea','Tottenham','Newcastle','Bayern Múnich','Borussia Dortmund','Bayer Leverkusen','Schalke 04','Juventus','Milan','Inter','Roma','Napoli','Lazio','PSG','Olympique de Lyon','Olympique de Marsella','Mónaco','Ajax','PSV','Porto','Benfica','Sporting de Portugal','Celtic','Galatasaray','Boca Juniors','River Plate'];
 const PASOS = [['jugador','¿Quién marcó?'],['rival','¿Contra quién?'],['asistente','¿Quién asistió?'],['anio','¿En qué año?'],['marcador','¿Qué marcador había?']];
 const MAX = 3;
+const PUNTOS = [1,1,2,3,3];
 const IDS = ['name','team','assist'];
 
 const $ = id => document.getElementById(id);
@@ -153,6 +155,7 @@ let dia = hoy, step = 0, year = '';
 const state = i => save[RETOS[i].fecha] || {t:[[],[],[],[],[]]};
 const solved = (i,k) => state(i).t[k].some(x => norm(x) === norm(reto(i)[PASOS[k][0]]));
 const closed = (i,k) => solved(i,k) || state(i).t[k].length >= MAX;
+const points = i => PUNTOS.reduce((t,p,k) => t + (solved(i,k) ? p : 0), 0);
 const marks = i => [0,1,2,3,4].map(k => solved(i,k) ? '🟩' : '🟥').join('');
 const v = $('v'), play = () => v.play().catch(() => {});
 
@@ -187,6 +190,7 @@ function finish() {
   const n = [0,1,2,3,4].filter(k => solved(dia,k)).length, r = reto(dia);
   $('title').textContent = n === 5 ? '¡Partidazo!' : 'Final del partido';
   $('ans').textContent = marks(dia);
+  $('pts').textContent = points(dia)+'/10 puntos'; $('pts').hidden = false;
   $('recap').textContent = r.jugador+' · vs '+r.rival+' · '+r.asistente+' · '+r.anio+' · '+r.marcador;
   $('next').textContent = 'Copiar resultado';
 }
@@ -195,6 +199,7 @@ function reveal(ok) {
   $('title').textContent = ok ? '¡GOOOL!' : 'Al palo';
   $('msg').textContent = '';
   $('ans').textContent = reto(dia)[PASOS[step][0]];
+  $('pts').hidden = true;
   $('recap').textContent = '';
   $('next').textContent = step === 4 ? 'Ver resultado' : 'Siguiente';
   if (ok) confetti();
@@ -213,7 +218,7 @@ $('form').onsubmit = e => {
 };
 $('next').onclick = () => {
   if (step < 5) { step++; ask(); if (step === 5) confettiIfPerfect(); return; }
-  const txt = 'Golazo del día #'+(dia+1)+'\n'+marks(dia);
+  const txt = 'Golazo del día #'+(dia+1)+'\n'+marks(dia)+' '+points(dia)+'/10';
   const fail = () => { $('msg').textContent = txt; };
   try { navigator.clipboard.writeText(txt).then(() => { $('msg').className = 'ok'; $('msg').textContent = 'Copiado'; }, fail); } catch(e) { fail(); }
 };
