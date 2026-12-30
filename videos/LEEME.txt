@@ -1,0 +1,6 @@
+Sube aquí los vídeos (.mp4, menos de 25 MB) con este nombre:
+
+  AAAA-MM-DD_goleador_año_rival.mp4
+  2027-01-05_zinedine-zidane_2002_bayer-leverkusen.mp4
+
+Guion bajo (_) entre datos, guion (-) entre palabras, sin tildes ni ñ.
